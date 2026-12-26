@@ -682,7 +682,7 @@
       line-height: 1.9;
       text-transform: uppercase;
     }
-    .map-wrap { position: relative; width: min(640px, 100%); margin: 26px auto 0; padding-bottom: 22px; }
+    .map-wrap { position: relative; width: min(640px, 100%); margin: 26px auto 0; padding-bottom: 52px; }
     .map-frame {
       position: relative;
       aspect-ratio: 4 / 3;
@@ -700,15 +700,21 @@
       width: 26px;
       filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .25));
     }
-    #btn-llegar {
+    .map-actions {
       position: absolute;
       left: 12px;
+      right: 12px;
       bottom: 0;
       z-index: 3;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .map-actions .btn {
       min-height: 42px;
-      padding: 12px 16px 12px calc(16px + .2em);
+      padding: 12px 16px 12px calc(16px + .16em);
       font-size: 11px;
-      letter-spacing: .24em;
+      letter-spacing: .18em;
     }
     .orn-loc { left: -78px; bottom: 18px; width: min(28vw, 118px); z-index: 2; }
 
@@ -784,6 +790,7 @@
       text-transform: uppercase;
     }
     .note strong { font-weight: 700; letter-spacing: .14em; }
+    #vest-clima { margin-top: 16px; }
     .orn-vest { left: -86px; bottom: 8px; width: min(26vw, 108px); z-index: 1; }
 
     #liston { position: relative; padding: 12px 0 0; overflow: hidden; }
@@ -1422,7 +1429,10 @@
               <circle cx="12" cy="10.5" r="3.4" fill="#f0eee6"/>
             </svg>
           </div>
-          <a class="btn btn-primary" id="btn-llegar" href="#" target="_blank" rel="noopener noreferrer">Cómo llegar</a>
+          <div class="map-actions">
+            <a class="btn btn-primary" id="btn-waze" href="#" target="_blank" rel="noopener noreferrer">Abrir en Waze</a>
+            <a class="btn btn-secondary" id="btn-llegar" href="#" target="_blank" rel="noopener noreferrer">Google Maps</a>
+          </div>
         </div>
       </div>
     </section>
@@ -1462,6 +1472,7 @@
         <p class="prose" id="vest-text"></p>
         <ul class="swatches" id="swatches"></ul>
         <p class="note"><strong>Nota:</strong> <span id="vest-note"></span></p>
+        <p class="note" id="vest-clima"></p>
       </div>
     </section>
 
@@ -1587,6 +1598,7 @@
         lugar: "CASA PIBETOS",
         direccion: "KM 18.5, VOLCÁN DE SAN SALVADOR, FINCA FLORENCIA.",
         mapsUrl: "https://maps.app.goo.gl/2kAWGFFtoBTYBKZN6",
+        wazeUrl: "https://waze.com/ul?ll=13.7231825,-89.2753016&navigate=yes",
         mapaImagen: "assets/mapa.jpg"
       },
       detalles: {
@@ -1596,7 +1608,8 @@
       vestimenta: {
         texto: "NO CONTAMOS CON UN CÓDIGO DE VESTIMENTA ESTABLECIDO. SIN EMBARGO, SI DESEAN ACOMPAÑARNOS EN ARMONÍA CON LA CELEBRACIÓN, LES COMPARTIMOS NUESTRA PALETA DE COLORES COMO REFERENCIA.",
         paleta: ["#49352c", "#795a41", "#ad9478", "#d1c7b3", "#f0eee6"],
-        nota: "EL USO DE ESTOS COLORES NO ES OBLIGATORIO."
+        nota: "EL USO DE ESTOS COLORES NO ES OBLIGATORIO.",
+        clima: "EL VOLCÁN SUELE REFRESCAR AL CAER LA TARDE. SI LO DESEAN, PUEDEN LLEVAR UN ABRIGO, UN CHAL O ALGUNA PRENDA QUE LOS ABRIGUE."
       },
       frase: "QUEREMOS CELEBRAR ESTE MOMENTO RODEADOS DE LAS PERSONAS QUE QUEREMOS.",
       rsvp: {
@@ -1741,6 +1754,7 @@
       setText("gift-text", CONFIG.detalles.texto);
       setText("vest-text", CONFIG.vestimenta.texto);
       setText("vest-note", CONFIG.vestimenta.nota);
+      setText("vest-clima", CONFIG.vestimenta.clima);
       buildSwatches();
       setText("frase", CONFIG.frase);
       setText("limite", CONFIG.fecha.limiteTexto);
@@ -2355,6 +2369,8 @@
       const guest = state.guest;
       const maps = document.getElementById("btn-llegar");
       maps.href = CONFIG.ubicacion.mapsUrl;
+      const waze = document.getElementById("btn-waze");
+      waze.href = CONFIG.ubicacion.wazeUrl;
 
       const start = new Date(CONFIG.fecha.iso);
       const end = new Date(start.getTime() + 6 * 60 * 60 * 1000);

@@ -813,6 +813,7 @@
     .orn-ribbon { left: -24px; top: -6px; width: min(42vw, 170px); z-index: 2; }
 
     #confirmar .stack { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    #rsvp-activo[hidden], #rsvp-gracias[hidden] { display: none !important; }
     #t-rsvp { text-align: center; }
     #limite {
       margin: 16px 0 6px;
@@ -821,6 +822,13 @@
       padding-left: .2em;
     }
     .deadline-note { max-width: 320px; color: var(--c-mid); font-size: 12px; letter-spacing: .06em; line-height: 1.6; }
+    #rsvp-gracias { max-width: 420px; }
+    #gracias-texto {
+      margin-top: 18px;
+      font-size: 13px;
+      letter-spacing: .08em;
+      line-height: 1.8;
+    }
 
     #cierre {
       position: relative;
@@ -1496,7 +1504,7 @@
     </section>
 
     <section class="section" id="confirmar" aria-labelledby="t-rsvp">
-      <div class="narrow stack" data-stagger>
+      <div class="narrow stack" data-stagger id="rsvp-activo">
         <h2 class="display" id="t-rsvp" data-mask>
           <span class="line"><span class="line-inner">Confirmar</span></span>
           <span class="line"><span class="line-inner">Asistencia</span></span>
@@ -1504,7 +1512,10 @@
         <p id="limite"></p>
         <a class="btn btn-primary" id="btn-confirmar" href="#">Confirmar</a>
         <a class="btn btn-secondary" id="btn-calendar" href="#">Agendar en<br>Google Calendar</a>
-        <p class="deadline-note" id="deadline-note" hidden>El plazo de confirmación ha finalizado.</p>
+      </div>
+      <div class="narrow stack" id="rsvp-gracias" hidden>
+        <h2 class="display" id="t-gracias">Gracias</h2>
+        <p id="gracias-texto"></p>
       </div>
     </section>
 
@@ -1593,8 +1604,9 @@
       fecha: {
         iso: "2027-01-02T15:30:00-06:00",
         zona: "America/El_Salvador",
-        limiteConfirmacion: "2026-12-25T23:59:59-06:00",
-        limiteTexto: "ANTES DEL 25 DE DICIEMBRE DE 2026"
+        limiteConfirmacion: "2027-01-02T23:59:59-06:00",
+        graciasDesde: "2027-01-03T00:00:00-06:00",
+        limiteTexto: "PUEDEN CONFIRMAR HASTA EL 2 DE ENERO DE 2027"
       },
       versiculo: {
         cita: "EFESIOS 5:25-33 TLA",
@@ -2404,12 +2416,12 @@
         codigo: guest.codigo || "—"
       });
       const wa = document.getElementById("btn-confirmar");
-      if (Date.now() > new Date(CONFIG.fecha.limiteConfirmacion).getTime()) {
-        wa.classList.add("is-disabled");
-        wa.setAttribute("aria-disabled", "true");
-        wa.removeAttribute("href");
-        wa.tabIndex = -1;
-        document.getElementById("deadline-note").hidden = false;
+      if (Date.now() >= new Date(CONFIG.fecha.graciasDesde).getTime()) {
+        document.getElementById("rsvp-activo").hidden = true;
+        document.getElementById("confirmar").setAttribute("aria-labelledby", "t-gracias");
+        const gracias = document.getElementById("rsvp-gracias");
+        gracias.hidden = false;
+        setText("gracias-texto", "Gracias, " + guest.nombre + ", por haber asistido y acompañarnos en este hermoso momento.");
       } else {
         wa.href = "https://wa.me/" + CONFIG.rsvp.whatsapp + "?text=" + encodeURIComponent(msg);
       }
